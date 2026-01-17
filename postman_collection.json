@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Location Logging API",
+    "description": "Konum Loglama API'si - Martı Case Study",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Areas",
+      "item": [
+        {
+          "name": "Create Area",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Taksim Meydanı\",\n  \"latitude\": 41.037,\n  \"longitude\": 28.985,\n  \"radius\": 500\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/areas",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["areas"]
+            }
+          }
+        },
+        {
+          "name": "Get All Areas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/areas",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["areas"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Locations",
+      "item": [
+        {
+          "name": "Send Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-001\",\n  \"latitude\": 41.037,\n  \"longitude\": 28.985\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/locations",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["locations"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logs",
+      "item": [
+        {
+          "name": "Get All Logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/logs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["logs"]
+            }
+          }
+        },
+        {
+          "name": "Get Logs by User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/logs?userId=user-001",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["logs"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "user-001"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Logs by Area",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/logs?areaId=AREA_ID_HERE",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["logs"],
+              "query": [
+                {
+                  "key": "areaId",
+                  "value": "AREA_ID_HERE"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

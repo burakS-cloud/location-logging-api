@@ -1,0 +1,43 @@
+// Prisma schema for Location Logging API
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tanımlı alanlar (geofence)
+model Area {
+  id        String   @id @default(uuid())
+  name      String
+  latitude  Float    // Merkez noktası - enlem
+  longitude Float    // Merkez noktası - boylam
+  radius    Float    // Yarıçap (metre cinsinden)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // İlişkiler
+  logs LocationLog[]
+
+  @@map("areas")
+}
+
+// Konum logları - kullanıcı bir alana girdiğinde kaydedilir
+model LocationLog {
+  id        String   @id @default(uuid())
+  userId    String   // Kullanıcı ID'si
+  areaId    String   // Girilen alan ID'si
+  enteredAt DateTime @default(now()) // Giriş zamanı
+
+  // İlişkiler
+  area Area @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  // Index'ler - performans için
+  @@index([userId])
+  @@index([areaId])
+  @@index([enteredAt])
+  @@map("location_logs")
+}

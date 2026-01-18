@@ -1,6 +1,6 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
-import { Area, LocationLog } from '@prisma/client';
+import { Area, LocationLog, Prisma } from '@prisma/client';
 import { Cache } from 'cache-manager';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateLocationDto } from './dto/create-location.dto';
@@ -59,16 +59,32 @@ export class LocationsService {
 
       // Son 1 dakika içinde giriş yapılmamışsa yeni log oluştur
       if (!recentLog) {
-        const log = await this.prisma.locationLog.create({
-          data: {
-            userId,
-            areaId: area.id,
-          },
-          include: {
-            area: true, // Alan bilgisini de dahil et
-          },
-        });
-        logs.push(log);
+        try {
+          const log = await this.prisma.locationLog.create({
+            data: {
+              userId,
+              areaId: area.id,
+            },
+            include: {
+              area: true, // Alan bilgisini de dahil et
+            },
+          });
+          logs.push(log);
+        } catch (error) {
+          // Race condition: Başka bir request zaten log oluşturmuş olabilir
+          // Unique constraint violation (P2002) ise ignore et
+          if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === 'P2002'
+          ) {
+            console.log(
+              `⚠️ Duplicate log prevented by DB constraint: userId=${userId}, areaId=${area.id}`,
+            );
+            // Başka bir request zaten log oluşturdu, devam et
+          } else {
+            throw error; // Başka bir hata ise fırlat
+          }
+        }
       }
     }
 
